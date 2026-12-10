@@ -31,8 +31,9 @@ function clearShareHash(): void {
 }
 
 export function DraftProvider({ children }: { children: ReactNode }) {
-  const hashDraft = useMemo(readHashDraft, []);
+  const hashDraft = useMemo(() => readHashDraft(), []);
   const draftApi = useRecipeDraft(hashDraft ?? undefined);
+  const { reset } = draftApi;
   const [imported, setImported] = useState(hashDraft !== null);
   const [currentRecipeId, setCurrentRecipeId] = useState<string | null>(null);
 
@@ -43,22 +44,22 @@ export function DraftProvider({ children }: { children: ReactNode }) {
 
   const loadRecipe = useCallback(
     (recipe: Recipe) => {
-      draftApi.reset(recipeToDraft(recipe));
+      reset(recipeToDraft(recipe));
       setCurrentRecipeId(recipe.id);
       setImported(false);
       clearShareHash();
     },
-    [draftApi.reset],
+    [reset],
   );
 
   const startNewRecipe = useCallback(
     (style?: DoughStyle) => {
-      draftApi.reset(createDraft(style));
+      reset(createDraft(style));
       setCurrentRecipeId(null);
       setImported(false);
       clearShareHash();
     },
-    [draftApi.reset],
+    [reset],
   );
 
   const value = useMemo<DraftContextValue>(

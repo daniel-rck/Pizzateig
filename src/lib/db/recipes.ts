@@ -20,7 +20,7 @@ export async function getRecipe(id: string): Promise<Recipe | undefined> {
 export async function listRecipes(): Promise<Recipe[]> {
   const db = await getDB();
   const recipes = await db.getAllFromIndex(STORE, "byUpdatedAt");
-  return recipes.reverse();
+  return recipes.toReversed();
 }
 
 /** Delete a recipe by id and notify subscribers. */

@@ -16,6 +16,14 @@ export function SaveDialog({ open, initialName, isUpdate, onSave, onClose }: Sav
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(initialName);
+  // Re-seed the field whenever the dialog opens (or its seed changes while
+  // open) — during render, so the first open frame already shows the name.
+  const seed = open ? initialName : null;
+  const [seededWith, setSeededWith] = useState(seed);
+  if (seed !== seededWith) {
+    setSeededWith(seed);
+    if (seed !== null) setName(seed);
+  }
   const [busy, setBusy] = useState(false);
   // Mirrors `busy` for the Escape listener without re-running the open effect.
   const busyRef = useRef(false);
@@ -33,7 +41,6 @@ export function SaveDialog({ open, initialName, isUpdate, onSave, onClose }: Sav
 
   useEffect(() => {
     if (!open) return;
-    setName(initialName);
     const t = setTimeout(() => inputRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busyRef.current) onClose();
@@ -43,7 +50,7 @@ export function SaveDialog({ open, initialName, isUpdate, onSave, onClose }: Sav
       clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, initialName, onClose]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -88,7 +95,7 @@ export function SaveDialog({ open, initialName, isUpdate, onSave, onClose }: Sav
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="z. B. Napoletana 65 %"
-          className="w-full rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+          className="w-full rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
         />
         <div className="mt-5 flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={dismiss} disabled={busy}>
