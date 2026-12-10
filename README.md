@@ -23,8 +23,9 @@ im Browser (IndexedDB). Voll offline-fähig.
 ## Stack
 
 Bun · React 19 · Vite 8 · TypeScript (strict) · Tailwind 4 · idb/`useLiveQuery`
-· vite-plugin-pwa · Cloudflare Workers. Aufgesetzt auf der gemeinsamen
-Basis [`web-base`](https://github.com/daniel-rck/web-base).
+· vite-plugin-pwa · oxlint + oxfmt · Cloudflare Workers. Aufgesetzt auf der gemeinsamen
+Basis [`web-base`](https://github.com/daniel-rck/web-base) (Stand: 0.6.0,
+`webBase.version` in `package.json`).
 
 ## Entwicklung
 
@@ -32,7 +33,7 @@ Basis [`web-base`](https://github.com/daniel-rck/web-base).
 bun install
 bun run dev        # Dev-Server
 bun run test       # Unit-Tests (vitest)
-bun run lint       # Biome
+bun run lint       # oxlint + oxfmt --check
 bun run typecheck  # tsc strict
 bun run build      # Produktions-Build + Service Worker
 ```

@@ -1,6 +1,6 @@
 # pizzateig — Pizzateig-Rechner (PWA)
 
-> Spec im `web-base`-Ökosystem. Stack-Baseline: Bun, Biome, React 19, Vite 8,
+> Spec im `web-base`-Ökosystem. Stack-Baseline: Bun, oxlint + oxfmt, React 19, Vite 8,
 > TypeScript (strict), Tailwind 4, idb/`useLiveQuery`, Cloudflare Workers.
 > Verteilung/Scaffolding über `bunx github:daniel-rck/web-base`.
 
@@ -188,11 +188,18 @@ in der unteren Hälfte · Ergebnis-Sheet am Daumen unten.
 - Offline-fähig (Precache aller Assets), installierbar.
 - Manifest: Name „pizzateig", Theme/Background passend zum Orange-Accent.
 - Reine Rechner-App → keine Netzwerkabhängigkeit zur Laufzeit.
+- Updates warten auf den Nutzer (seit web-base 0.6.0): der Service Worker ist
+  `registerAppShell()` aus `src/sw/base.ts` (`registerType: "prompt"`), eine neue
+  Version aktiviert erst, wenn im `<UpdatePrompt />` „Neu laden" gewählt wird —
+  so verliert eine offene Seite beim Deploy ihre Lazy-Chunks nicht.
+- Sicherheits-Header (CSP `script-src 'self'`, ohne Inline-Hash) stehen in
+  `public/_headers`; Assets liefert Cloudflare aus, ohne den Worker aufzurufen.
+  `theme_color` ist `#aa3100` (accent-600 des Hue 50).
 
 ## 7. Definition of Done (Auszug, React/Bun-Profil)
 
 - [ ] `dough.ts` 100 % pure, Unit-Tests für Mengen + Interpolation (Rand-/Kombi-Fälle)
-- [ ] Biome clean, TS strict ohne `any`
+- [ ] oxlint + oxfmt clean, TS strict ohne `any`
 - [ ] Lighthouse PWA installierbar, offline lauffähig
 - [ ] Share-Roundtrip getestet (Export → Import identisch)
 - [ ] `K` je Stil an einem kanonischen Referenzrezept verankert + mit 2–3 eigenen Backergebnissen plausibilisiert
