@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import handler, { type Env } from "./index.ts";
 
@@ -30,29 +29,22 @@ describe("worker routing", () => {
     const res = await fetchPath("/api/anything", envWith("text/html"));
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "not_found" });
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 });
 
-describe("worker security headers", () => {
-  it("sets CSP and hardening headers on HTML responses", async () => {
-    const res = await fetchPath("/", envWith("text/html; charset=utf-8"));
-    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
-    expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
-    expect(res.headers.get("Permissions-Policy")).toContain("camera=()");
-    const csp = res.headers.get("Content-Security-Policy");
-    expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain("frame-ancestors 'none'");
-    // The pre-paint theme script is /theme-init.js, not inline, so script-src
-    // needs no hash allowance — and cannot silently break when it changes.
-    expect(csp).toContain("script-src 'self'");
-    expect(csp).not.toContain("sha256-");
+// Static assets never reach the Worker in production (Cloudflare serves them
+// and applies public/_headers); what does fall through is passed on untouched.
+describe("worker asset fall-through", () => {
+  it("hands every other path to the assets binding", async () => {
+    const res = await fetchPath("/rezepte", envWith("text/html; charset=utf-8"));
+    expect(res.status).toBe(200);
     expect(await res.text()).toBe("body");
   });
 
-  it("sets nosniff but no CSP on non-HTML assets", async () => {
-    const res = await fetchPath("/assets/index.css", envWith("text/css"));
+  it("answers a stale hashed asset with 404 instead of the SPA fallback", async () => {
+    const res = await fetchPath("/assets/index-old.js", envWith("text/html"));
+    expect(res.status).toBe(404);
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
-    expect(res.headers.get("Content-Security-Policy")).toBeNull();
-    expect(res.headers.get("Permissions-Policy")).toBeNull();
   });
 });

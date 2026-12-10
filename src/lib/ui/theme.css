@@ -1,42 +1,24 @@
 /*
- * Design tokens for daniel-rck web apps.
- * Per-app: change only `--accent-h` below.
+ * The app's theme — a per-app seam (`web-base update` never touches it).
+ * The shared tokens live in tokens.css, which web-base owns; this file picks
+ * the accent hue and holds Pizzateig's warm palette on top of them.
  */
 
-@import "tailwindcss";
+@import "./tokens.css";
 
-/*
- * Make Tailwind's `dark:` variant follow the manual theme choice, not just the
- * OS. It triggers when the OS prefers dark AND the user hasn't forced light, or
- * when the user has forced dark — mirroring the token logic below so utilities
- * like `dark:bg-accent-900/40` stay in sync with the surface tokens.
- */
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    &:where(:not([data-theme="light"]), :not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
+/* The accent hue: Pizzateig's slot in 04-layout-system.md (orange — pizza
+ * oven / flour sack). Unlayered on purpose, so it wins over the `@theme`
+ * default whatever the cascade layers say. */
+:root {
+  --accent-h: 50;
 }
 
+/*
+ * The warm palette — the product's identity (web-base 08-app-migrations.md,
+ * "Pizzateig — warm theme fork"). Only values that differ from tokens.css or
+ * that tokens.css does not define; everything else is inherited.
+ */
 @theme {
-  /* ── App accent — change this per app ─────────────────── */
-  --accent-h: 50; /* hue: 50=orange (pizzateig — Pizzaofen/Mehlsack) */
-
-  --color-accent-50: oklch(0.97 0.02 var(--accent-h));
-  --color-accent-100: oklch(0.94 0.04 var(--accent-h));
-  --color-accent-200: oklch(0.88 0.08 var(--accent-h));
-  --color-accent-300: oklch(0.8 0.12 var(--accent-h));
-  --color-accent-400: oklch(0.7 0.16 var(--accent-h));
-  --color-accent-500: oklch(0.62 0.18 var(--accent-h));
-  --color-accent-600: oklch(0.55 0.18 var(--accent-h));
-  --color-accent-700: oklch(0.48 0.16 var(--accent-h));
-  --color-accent-800: oklch(0.4 0.13 var(--accent-h));
-  --color-accent-900: oklch(0.3 0.1 var(--accent-h));
-
   /* ── Crust accent — warm amber companion to the orange accent ── */
   --color-accent-warm: oklch(0.7 0.16 70);
 
@@ -52,64 +34,18 @@
   /* ≥ 4.5:1 on the light surfaces — subtle text is still body-size (WCAG AA). */
   --color-fg-subtle: oklch(0.51 0.01 65);
 
-  /* Foreground for text sitting on a saturated fill (accent/danger/success
-   * buttons and badges). `--color-fg` is near-black in light mode, so it is the
-   * wrong token there — this one stays light in both themes. */
-  --color-fg-on-accent: oklch(0.99 0 0);
-
-  /* ── Semantic ──────────────────────────────────────────── */
-  --color-success: oklch(0.65 0.17 150);
-  --color-warning: oklch(0.75 0.15 80);
-  --color-danger: oklch(0.6 0.2 25);
-  --color-info: oklch(0.65 0.15 230);
-
-  /* ── Typography ────────────────────────────────────────── */
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-
-  /* ── Radii ─────────────────────────────────────────────── */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  /* ── Radii — the cards and sheets were drawn against 1.25rem ─── */
   --radius-2xl: 1.25rem;
 
   /* ── Shadows — warm-tinted (hue 65) instead of neutral black ─── */
   --shadow-sm: 0 1px 2px 0 oklch(0.3 0.04 65 / 0.06);
   --shadow-md: 0 4px 6px -1px oklch(0.3 0.04 65 / 0.1), 0 2px 4px -2px oklch(0.3 0.04 65 / 0.1);
   --shadow-lg: 0 10px 15px -3px oklch(0.3 0.04 65 / 0.12), 0 4px 6px -4px oklch(0.3 0.04 65 / 0.1);
-  --shadow-warm: 0 8px 24px -6px oklch(0.55 0.18 50 / 0.18);
+  --shadow-warm: 0 8px 24px -6px oklch(0.55 0.18 var(--accent-h) / 0.18);
 
-  /* ── Animation ─────────────────────────────────────────── */
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 400ms;
-
-  /* ── Keyframe animations (utilities: animate-fade-in, …) ─── */
-  --animate-fade-in: fade-in var(--duration-base) var(--ease-out-quart);
-  --animate-slide-up-fade: slide-up-fade var(--duration-base) var(--ease-out-quart);
+  /* ── Keyframe animation tokens.css does not ship (dialogs, toasts) ── */
   --animate-pop-in: pop-in var(--duration-base) var(--ease-out-quart);
 
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes slide-up-fade {
-    from {
-      opacity: 0;
-      transform: translateY(0.5rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
   @keyframes pop-in {
     from {
       opacity: 0;
@@ -123,12 +59,10 @@
 }
 
 /*
- * Dark tokens. `@theme` only works at top level, so dark values are plain
- * custom-property overrides on `:root` (utilities read them via `var()`).
- * Three states: no `data-theme` = follow the OS; `data-theme="dark"` / `"light"`
- * = forced. The dark token list appears twice — once in the media query (system)
- * and once on the forced selector — because CSS can't share one declaration
- * block across a media query and a plain selector. Keep both blocks in sync.
+ * Warm dark surfaces, on top of the neutral dark tokens in tokens.css (which
+ * also carry the semantic `-fg` tokens and `color-scheme`). As there, the list
+ * appears twice — CSS can't share one declaration block across a media query
+ * and a plain selector. Keep both blocks in sync.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -138,8 +72,7 @@
     --color-border: oklch(0.31 0.01 65);
     --color-fg: oklch(0.95 0.006 65);
     --color-fg-muted: oklch(0.71 0.01 65);
-    --color-fg-subtle: oklch(0.56 0.01 65);
-    color-scheme: dark;
+    --color-fg-subtle: oklch(0.62 0.01 65);
   }
 }
 
@@ -150,23 +83,7 @@
   --color-border: oklch(0.31 0.01 65);
   --color-fg: oklch(0.95 0.006 65);
   --color-fg-muted: oklch(0.71 0.01 65);
-  --color-fg-subtle: oklch(0.56 0.01 65);
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-html {
-  color-scheme: light dark;
-}
-body {
-  background-color: var(--color-surface);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  --color-fg-subtle: oklch(0.62 0.01 65);
 }
 
 /*
@@ -227,23 +144,4 @@ body {
 .slider-warm:focus-visible {
   outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
-}
-
-/*
- * Respect "reduce motion": neutralise all keyframe animations and transitions
- * so the warm-polish entrances/expansions never cause discomfort.
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: must override every utility/inline transition for accessibility */
-    animation-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: must override every utility/inline transition for accessibility */
-    animation-iteration-count: 1 !important;
-    /* biome-ignore lint/complexity/noImportantStyles: must override every utility/inline transition for accessibility */
-    transition-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: must override every utility/inline transition for accessibility */
-    scroll-behavior: auto !important;
-  }
 }

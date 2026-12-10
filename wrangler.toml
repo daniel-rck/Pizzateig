@@ -5,16 +5,10 @@ compatibility_date = "2026-06-15"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Navigations without a matching file get index.html with a 200, so reloading
+# /rezepte works. Every other unmatched request — /api/*, /healthz, a stale
+# /assets/*.js — runs the Worker (worker/base.ts).
 not_found_handling = "single-page-application"
-# Route every request through the worker so security headers (CSP etc.) are
-# applied to directly-matched assets too, not only SPA-fallback paths.
-run_worker_first = true
+# No run_worker_first: assets are served without invoking the Worker; their
+# security headers (CSP etc.) come from public/_headers.
 
-# Uncomment when adding R2/KV (see sync template):
-# [[r2_buckets]]
-# binding = "SYNC"
-# bucket_name = "<app-name>-sync"
-#
-# [[kv_namespaces]]
-# binding = "SYNC_KV"
-# id = "<kv-namespace-id>"

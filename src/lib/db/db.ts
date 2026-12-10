@@ -1,5 +1,7 @@
-import { type DBSchema, type IDBPDatabase, openDB } from "idb";
+import type { DBSchema } from "idb";
 import type { Recipe } from "../../types/recipe.ts";
+import { clearStores } from "./mutations.ts";
+import { createDBOpener } from "./open.ts";
 
 export interface AppSchema extends DBSchema {
   recipes: {
@@ -9,38 +11,23 @@ export interface AppSchema extends DBSchema {
   };
 }
 
-const DB_NAME = "pizzateig";
-const DB_VERSION = 1;
+export const getDB = createDBOpener<AppSchema>({
+  // Never rename: a new name starts every user with an empty database.
+  name: "pizzateig",
+  version: 1,
+  upgrade(db, oldVersion) {
+    // The migration ladder. Never edit a step that has shipped: bump `version`
+    // and add a new `if (oldVersion < N)` below the last one.
+    if (oldVersion < 1) {
+      const store = db.createObjectStore("recipes", { keyPath: "id" });
+      store.createIndex("byUpdatedAt", "updatedAt");
+    }
+  },
+});
 
-let dbPromise: Promise<IDBPDatabase<AppSchema>> | null = null;
-
-export function getDB(): Promise<IDBPDatabase<AppSchema>> {
-  if (!dbPromise) {
-    dbPromise = openDB<AppSchema>(DB_NAME, DB_VERSION, {
-      upgrade(db, _oldVersion, _newVersion, _tx) {
-        if (!db.objectStoreNames.contains("recipes")) {
-          const store = db.createObjectStore("recipes", { keyPath: "id" });
-          store.createIndex("byUpdatedAt", "updatedAt");
-        }
-      },
-    });
-  }
-  return dbPromise;
-}
-
-/** Test helper: wipe all stores in the current DB. */
+/** Wipe every store (tests' `beforeEach`, a "delete all data" action). */
 export async function clearAll(): Promise<void> {
-  const db = await getDB();
-  const tx = db.transaction(Array.from(db.objectStoreNames), "readwrite");
-  await Promise.all(Array.from(db.objectStoreNames).map((name) => tx.objectStore(name).clear()));
-  await tx.done;
-  notifyMutation("*");
+  await clearStores(await getDB());
 }
 
-/** Notify subscribers of mutations. Channels are per-store. */
-export function notifyMutation(storeName: string): void {
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(`db:${storeName}`);
-  channel.postMessage({ type: "mutation", at: Date.now() });
-  channel.close();
-}
+export { notifyMutation } from "./mutations.ts";

@@ -16,6 +16,11 @@ function renderPage() {
 }
 
 describe("CalculatorPage", () => {
+  it("carries the page's one <h1>", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Rechner" })).toBeInTheDocument();
+  });
+
   it("shows a live total for the default draft (4 × 260 g)", () => {
     renderPage();
     expect(screen.getByText(/1\.040 g Teig/)).toBeInTheDocument();
