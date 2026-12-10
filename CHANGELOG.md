@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format loosely
 follows Keep a Changelog; the app itself is unversioned (`0.0.0`, see
 `docs/specs/` for the rationale) — entries are grouped by milestone.
 
+## web-base 0.6.0 — oxlint + oxfmt, owned building blocks
+
+### Changed
+
+- Lint and format moved from Biome to oxlint + oxfmt (`bun run lint` is
+  `oxlint && oxfmt --check`); Biome and its configs are gone.
+- The app sits on web-base 0.6.0: the layout primitives, `tokens.css`, the
+  service-worker base, the worker router, the storage helpers, the error and
+  404 pages and the test setup are owned files; `web-base check --strict`
+  passes. `theme.css` keeps only the accent hue (50) and the warm palette.
+- A new service-worker version now waits for the user: an „Update verfügbar"
+  prompt offers „Neu laden" instead of activating under an open page.
+- Security headers (CSP, HSTS, Permissions-Policy, …) moved from the Worker
+  to `public/_headers`; static assets are served without invoking the Worker
+  (`run_worker_first` is gone). A stale `/assets/*` URL now answers 404.
+- Unknown URLs show a „Seite nicht gefunden" page inside the shell; route
+  errors render an error page with „Neu laden".
+- Accent shades are one step darker for WCAG AA contrast (web-base tokens);
+  `theme_color` is `#aa3100`. Dark-mode subtle text is lighter (0.56 → 0.62).
+- The header shows an offline badge; the header title is no longer the page's
+  `<h1>` — „Rezepte" is, and the calculator carries a visually hidden one.
+- CI pins the reusable workflows to `@v0.6.0` (Dependabot raises the tag).
+
 ## v1.0.2 — UX-Politur & Updates
 
 ### Fixed

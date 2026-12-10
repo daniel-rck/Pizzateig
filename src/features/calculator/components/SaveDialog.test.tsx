@@ -6,14 +6,14 @@ import { SaveDialog } from "./SaveDialog.tsx";
 describe("SaveDialog", () => {
   it("can't be dismissed while a save is in flight", async () => {
     const user = userEvent.setup();
-    let finish: () => void = () => {};
-    const onSave = vi.fn(
+    let finish: (() => void) | undefined;
+    const onSave = vi.fn<() => Promise<void>>(
       () =>
         new Promise<void>((resolve) => {
           finish = resolve;
         }),
     );
-    const onClose = vi.fn();
+    const onClose = vi.fn<() => void>();
     render(
       <SaveDialog open initialName="Test" isUpdate={false} onSave={onSave} onClose={onClose} />,
     );
@@ -27,7 +27,7 @@ describe("SaveDialog", () => {
     await user.click(screen.getByRole("button", { name: "Schließen" }));
     expect(onClose).not.toHaveBeenCalled();
 
-    finish();
+    finish?.();
     await vi.waitFor(() =>
       expect(screen.getByRole("button", { name: "Abbrechen" })).not.toBeDisabled(),
     );

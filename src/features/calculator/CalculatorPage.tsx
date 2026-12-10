@@ -66,6 +66,9 @@ export function CalculatorPage() {
 
   return (
     <div className="space-y-4 pb-44">
+      {/* The page's <h1>: since web-base 0.6.0 the header title is branding, not
+          a heading. Visually hidden — the calculator has no visible title. */}
+      <h1 className="sr-only">Rechner</h1>
       {imported ? (
         <ImportBanner onSave={() => setSaveOpen(true)} onDismiss={dismissImport} />
       ) : null}

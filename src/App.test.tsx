@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { App } from "./App.tsx";
@@ -11,7 +11,8 @@ describe("App shell", () => {
     );
     render(<RouterProvider router={router} />);
 
-    expect(screen.getByRole("heading", { name: "Pizzateig" })).toBeInTheDocument();
+    // The header title is branding, not a heading: each page brings its own <h1>.
+    expect(within(screen.getByRole("banner")).getByText("Pizzateig")).toBeInTheDocument();
     expect(screen.getAllByRole("navigation", { name: "Hauptnavigation" }).length).toBeGreaterThan(
       0,
     );

@@ -1,6 +1,6 @@
 # PLAN — pizzateig
 
-> Standalone-PWA auf `web-base` (Bun, Biome, React 19, Vite 8, TS strict,
+> Standalone-PWA auf `web-base` (Bun, oxlint + oxfmt — bis web-base 0.3.1 Biome —, React 19, Vite 8, TS strict,
 > Tailwind 4, idb/`useLiveQuery`, Cloudflare Workers). Kein Pilet, kein Backend.
 > Spec: `docs/specs/pizzateig.md`. Accent: **Orange**.
 >
@@ -14,6 +14,10 @@
 
 Alle Phasen 0–7 umgesetzt; jede Phase endet grün (Biome + `tsc` strict +
 `bun test`, 44 Tests). Branch in dieser Umsetzung: `claude/leg-los-w5rhsc`.
+
+**Nachtrag (web-base 0.6.0):** Lint/Format laufen über oxlint + oxfmt; wo
+dieser historische Plan „Biome" bzw. `biome check` nennt, ist heute
+`bun run lint` gemeint.
 
 **Bewusste Entscheidungen / Abweichungen vom Plan** (web-base-Konvention:
 kleinste sinnvolle Wahl, dokumentiert):
