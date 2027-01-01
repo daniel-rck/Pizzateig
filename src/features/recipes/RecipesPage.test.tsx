@@ -2,8 +2,8 @@ import { act, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { expect, it } from "vitest";
-import { saveRecipe } from "../../lib/db/index.ts";
+import { expect, it, vi } from "vitest";
+import { getDB, saveRecipe } from "../../lib/db/index.ts";
 import { DraftProvider, useDraft } from "../../state/DraftContext.tsx";
 import { createDraft, draftToRecipe } from "../../state/recipeDraft.ts";
 import { ToastProvider } from "../../state/ToastContext.tsx";
@@ -39,4 +39,12 @@ it("detaches the calculator from a recipe that is deleted", async () => {
   // Otherwise the calculator offers "Aktualisieren" and claims it stays stored.
   expect(result.current.currentRecipeId).toBeNull();
   expect(result.current.draft.name).toBe("Testpizza");
+});
+
+it("says so when the recipes cannot be read instead of showing an empty list", async () => {
+  const db = await getDB();
+  vi.spyOn(db, "getAllFromIndex").mockRejectedValue(new Error("blocked"));
+  renderPage();
+  expect(await screen.findByRole("alert")).toHaveTextContent("konnten nicht gelesen werden");
+  expect(screen.queryByText("Noch keine Rezepte")).not.toBeInTheDocument();
 });
