@@ -20,6 +20,8 @@ type DraftContextValue = ReturnType<typeof useRecipeDraft> & {
   currentRecipeId: string | null;
   /** Load a stored recipe into the draft and switch to edit-in-place mode. */
   loadRecipe: (recipe: Recipe) => void;
+  /** Detach the draft from a stored recipe that was deleted; the values stay. */
+  forgetRecipe: (id: string) => void;
   /** Start a fresh draft, detached from any stored recipe or share import. */
   startNewRecipe: (style?: DoughStyle) => void;
 };
@@ -74,6 +76,10 @@ export function DraftProvider({ children }: { children: ReactNode }) {
     [reset],
   );
 
+  const forgetRecipe = useCallback((id: string) => {
+    setCurrentRecipeId((current) => (current === id ? null : current));
+  }, []);
+
   const startNewRecipe = useCallback(
     (style?: DoughStyle) => {
       reset(createDraft(style));
@@ -91,9 +97,10 @@ export function DraftProvider({ children }: { children: ReactNode }) {
       dismissImport,
       currentRecipeId,
       loadRecipe,
+      forgetRecipe,
       startNewRecipe,
     }),
-    [draftApi, imported, dismissImport, currentRecipeId, loadRecipe, startNewRecipe],
+    [draftApi, imported, dismissImport, currentRecipeId, loadRecipe, forgetRecipe, startNewRecipe],
   );
 
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;

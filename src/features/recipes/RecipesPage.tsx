@@ -13,7 +13,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 
 export function RecipesPage() {
   const { data: recipes, loading } = useRecipes();
-  const { loadRecipe } = useDraft();
+  const { loadRecipe, forgetRecipe } = useDraft();
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [pendingDelete, setPendingDelete] = useState<Recipe | null>(null);
@@ -82,6 +82,7 @@ export function RecipesPage() {
           if (!pendingDelete) return;
           try {
             await removeRecipe(pendingDelete.id);
+            forgetRecipe(pendingDelete.id);
             showToast("Gelöscht");
           } catch {
             showToast("Löschen fehlgeschlagen");
