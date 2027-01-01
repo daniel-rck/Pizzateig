@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { parseShareHash } from "../lib/share.ts";
 import type { DoughStyle, Recipe } from "../types/recipe.ts";
 import { createDraft, type RecipeDraft, recipeToDraft, useRecipeDraft } from "./recipeDraft.ts";
@@ -36,6 +44,20 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const { reset } = draftApi;
   const [imported, setImported] = useState(hashDraft !== null);
   const [currentRecipeId, setCurrentRecipeId] = useState<string | null>(null);
+
+  // Opening a shared link in the tab that already runs the app only changes the
+  // hash: no reload, so the initial read above never sees it.
+  useEffect(() => {
+    const onHashChange = () => {
+      const shared = readHashDraft();
+      if (!shared) return;
+      reset(shared);
+      setCurrentRecipeId(null);
+      setImported(true);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [reset]);
 
   const dismissImport = useCallback(() => {
     setImported(false);
