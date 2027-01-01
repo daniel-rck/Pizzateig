@@ -60,7 +60,10 @@ bun run build       # SPA + PWA
   Hash als fremde Eingabe: prüfen, auf `LIMITS` klemmen, sonst `null`. `LIMITS`
   spiegelt die min/max der Regler in der UI — beides zusammen ändern.
 - **Ein geöffneter Link füllt nur den Entwurf** (`src/state/DraftContext.tsx`),
-  gespeichert wird erst auf Knopfdruck.
+  gespeichert wird erst auf Knopfdruck. Läuft die App im selben Tab schon, lädt
+  der Browser nicht neu: Dann kommt der Link nur über `hashchange` an.
+- **`currentRecipeId` entscheidet zwischen „Speichern“ und „Aktualisieren“.** Wer
+  den Entwurf ersetzt oder ein Rezept löscht, muss es mit zurücksetzen.
 - **IndexedDB** (`src/lib/db/db.ts`): Name `pizzateig`, Version 1, Store
   `recipes`. Den Namen nie ändern (leert die Daten), einen ausgelieferten
   Upgrade-Schritt nie editieren, sondern Version erhöhen und Stufe anhängen.

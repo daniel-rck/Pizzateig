@@ -179,7 +179,7 @@ in der unteren Hälfte · Ergebnis-Sheet am Daumen unten.
 
 - IndexedDB via `idb`, Store `recipes`, reaktiv über `useLiveQuery`.
 - Teilen: Rezept als URL-safe Base64 in den Hash (`#r=...`) packen →
-  Web-Share-API / Copy-Link. Beim Laden Hash parsen, Rezept als „importiert"
+  Web-Share-API / Copy-Link. Beim Laden und bei `hashchange` Hash parsen, Rezept als „importiert"
   vorbefüllen (nicht automatisch speichern).
 - Kein Server-State. Cloudflare Worker liefert nur statische Assets + PWA.
 

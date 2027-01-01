@@ -12,8 +12,8 @@ import type { Recipe } from "../../types/recipe.ts";
 import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 
 export function RecipesPage() {
-  const { data: recipes, loading } = useRecipes();
-  const { loadRecipe } = useDraft();
+  const { data: recipes, loading, error } = useRecipes();
+  const { loadRecipe, forgetRecipe } = useDraft();
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [pendingDelete, setPendingDelete] = useState<Recipe | null>(null);
@@ -32,6 +32,10 @@ export function RecipesPage() {
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
+      ) : error && !recipes ? (
+        <p role="alert" className="py-12 text-center text-sm text-danger-fg">
+          Die gespeicherten Rezepte konnten nicht gelesen werden. Lade die Seite neu.
+        </p>
       ) : !recipes || recipes.length === 0 ? (
         <EmptyState
           icon={<NotebookText size={40} aria-hidden="true" />}
@@ -82,6 +86,7 @@ export function RecipesPage() {
           if (!pendingDelete) return;
           try {
             await removeRecipe(pendingDelete.id);
+            forgetRecipe(pendingDelete.id);
             showToast("Gelöscht");
           } catch {
             showToast("Löschen fehlgeschlagen");

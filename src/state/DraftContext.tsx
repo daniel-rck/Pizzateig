@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { parseShareHash } from "../lib/share.ts";
 import type { DoughStyle, Recipe } from "../types/recipe.ts";
 import { createDraft, type RecipeDraft, recipeToDraft, useRecipeDraft } from "./recipeDraft.ts";
@@ -12,6 +20,8 @@ type DraftContextValue = ReturnType<typeof useRecipeDraft> & {
   currentRecipeId: string | null;
   /** Load a stored recipe into the draft and switch to edit-in-place mode. */
   loadRecipe: (recipe: Recipe) => void;
+  /** Detach the draft from a stored recipe that was deleted; the values stay. */
+  forgetRecipe: (id: string) => void;
   /** Start a fresh draft, detached from any stored recipe or share import. */
   startNewRecipe: (style?: DoughStyle) => void;
 };
@@ -37,6 +47,20 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const [imported, setImported] = useState(hashDraft !== null);
   const [currentRecipeId, setCurrentRecipeId] = useState<string | null>(null);
 
+  // Opening a shared link in the tab that already runs the app only changes the
+  // hash: no reload, so the initial read above never sees it.
+  useEffect(() => {
+    const onHashChange = () => {
+      const shared = readHashDraft();
+      if (!shared) return;
+      reset(shared);
+      setCurrentRecipeId(null);
+      setImported(true);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [reset]);
+
   const dismissImport = useCallback(() => {
     setImported(false);
     clearShareHash();
@@ -51,6 +75,10 @@ export function DraftProvider({ children }: { children: ReactNode }) {
     },
     [reset],
   );
+
+  const forgetRecipe = useCallback((id: string) => {
+    setCurrentRecipeId((current) => (current === id ? null : current));
+  }, []);
 
   const startNewRecipe = useCallback(
     (style?: DoughStyle) => {
@@ -69,9 +97,10 @@ export function DraftProvider({ children }: { children: ReactNode }) {
       dismissImport,
       currentRecipeId,
       loadRecipe,
+      forgetRecipe,
       startNewRecipe,
     }),
-    [draftApi, imported, dismissImport, currentRecipeId, loadRecipe, startNewRecipe],
+    [draftApi, imported, dismissImport, currentRecipeId, loadRecipe, forgetRecipe, startNewRecipe],
   );
 
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
